@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
+        "projectName": "VOERealTimeOutpost",
+        "projectPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
+        "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net472"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net472": {
+            "targetAlias": "net472",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.200"
+      },
+      "frameworks": {
+        "net472": {
+          "targetAlias": "net472",
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )",
+              "autoReferenced": true
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
