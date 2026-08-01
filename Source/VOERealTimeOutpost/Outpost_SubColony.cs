@@ -241,10 +241,7 @@ namespace VOERealTimeOutpost
                 if (elapsed >= RealSecondsPerCycle)
                 {
                     Log.Message("[VOERealTimeOutpost] Debug shift triggered production.");
-                    // these 3 lines are also called in "CheckProductionCycle"
-                    var things = ProduceForMode(CurrentMode).ToList();
-                    if (things.Any()) Deliver(things);
-                    lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    CheckProductionCycle();
                 }
             }
             else //if (IsSwitching)
@@ -257,14 +254,7 @@ namespace VOERealTimeOutpost
                 if (elapsed >= RealSecondsPerCycle)
                 {
                     Log.Message("[VOERealTimeOutpost] Debug shift triggered switching.");
-                    
-                    //these 4 lines are also found in "CheckSwitchCompletion"
-                    CurrentMode             = pendingSwitchMode;
-                    pendingSwitchMode       = SubColonyMode.None;
-                    switchStartedTimestamp  = 0;
-                    lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    
-                    switchStartedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    CheckSwitchCompletion();
                 }
             }
         }
