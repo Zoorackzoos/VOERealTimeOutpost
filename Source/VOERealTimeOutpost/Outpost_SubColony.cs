@@ -203,7 +203,7 @@ namespace VOERealTimeOutpost
             // mirroring the formula from Outpost_Farming (45 / growDays * harvestYield * skill)
             ThingDef ricePlant    = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_Rice");
             ThingDef riceHarvest  = ricePlant?.plant?.harvestedThingDef
-                                    ?? ThingDefOf.RawRice;
+                                    ?? DefDatabase<ThingDef>.GetNamed("RawRice");
 
             int totalPlantsSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0);
             float growDays        = ricePlant?.plant?.growDays ?? 6f;
