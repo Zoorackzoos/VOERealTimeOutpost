@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>VOE Real Time Outpost</name>
+  <packageId>Zoorackzoos.VOERealTimeOutpost</packageId>
+  <author>Zoorackzoos</author>
+  <description>
+Adds a Sub-Colony outpost to Vanilla Outposts Expanded that produces in real wall-clock time instead of game time.
+
+Your sub-colony keeps working while the game is paused or even closed. When you load your save, offline production is calculated automatically (capped at 7 days).
+
+Switch between production modes at any time - switching takes 1 real-time hour of downtime.
+
+Currently implemented: Scavenging
+
+Requires: Vanilla Expanded Framework + Vanilla Outposts Expanded.
+  </description>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId>
+      <displayName>Vanilla Expanded Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>vanillaexpanded.voe</packageId>
+      <displayName>Vanilla Outposts Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2688941031</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+    <li>vanillaexpanded.voe</li>
+  </loadAfter>
+</ModMetaData>
