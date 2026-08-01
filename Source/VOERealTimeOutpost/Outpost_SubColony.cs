@@ -199,6 +199,7 @@ namespace VOERealTimeOutpost
 
         private IEnumerable<Thing> ProduceFarming()
         {
+            // TODO: make this more flexible. instead of producing only rice it has to produce every crop. 
             // Default crop: rice. Amount based on Plants skill across all pawns,
             // mirroring the formula from Outpost_Farming (45 / growDays * harvestYield * skill)
             ThingDef ricePlant    = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_Rice");
@@ -226,18 +227,45 @@ namespace VOERealTimeOutpost
         /// </summary>
         public void DebugShiftTimestamp(double deltaSeconds)
         {
-            lastProductionTimestamp -= (long)deltaSeconds;
-
-            double now     = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            double elapsed = now - lastProductionTimestamp;
-
-            if (elapsed >= RealSecondsPerCycle)
+            /*
+             * if the outpost is in production mode, this effects the production mode timestamp
+             * if the outpost is in switching mode, this effects the switch mod timestamp
+             */
+            if (!IsSwitching)
             {
-                Log.Message("[VOERealTimeOutpost] Debug shift triggered production.");
-                var things = ProduceForMode(CurrentMode).ToList();
-                if (things.Any()) Deliver(things);
-                // Reset cleanly — no overage carry
-                lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                lastProductionTimestamp -= (long)deltaSeconds;
+
+                double now     = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                double elapsed = now - lastProductionTimestamp;
+
+                if (elapsed >= RealSecondsPerCycle)
+                {
+                    Log.Message("[VOERealTimeOutpost] Debug shift triggered production.");
+                    // these 3 lines are also called in "CheckProductionCycle"
+                    var things = ProduceForMode(CurrentMode).ToList();
+                    if (things.Any()) Deliver(things);
+                    lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                }
+            }
+            else //if (IsSwitching)
+            {
+                switchStartedTimestamp -= (long)deltaSeconds;
+
+                double now     = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                double elapsed = now - lastProductionTimestamp;
+
+                if (elapsed >= RealSecondsPerCycle)
+                {
+                    Log.Message("[VOERealTimeOutpost] Debug shift triggered switching.");
+                    
+                    //these 4 lines are also found in "CheckSwitchCompletion"
+                    CurrentMode             = pendingSwitchMode;
+                    pendingSwitchMode       = SubColonyMode.None;
+                    switchStartedTimestamp  = 0;
+                    lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    
+                    switchStartedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                }
             }
         }
 
