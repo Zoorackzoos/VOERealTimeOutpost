@@ -9,33 +9,20 @@ using Verse;
 
 namespace VOERealTimeOutpost
 {
-    /// <summary>
-    /// A sub-colony outpost that produces in real wall-clock time instead of game time.
-    /// Production cycles are 12 real hours. Offline production is calculated on load,
-    /// capped at 7 days to prevent save bloat.
-    /// </summary>
     public class Outpost_SubColony : Outpost
     {
         // ── constants ────────────────────────────────────────────────────────
-        public const double RealSecondsPerCycle  = 12.0 * 3600.0; // 12 real hours
-        public const double SwitchRealSeconds    = 3600.0;         // 1 real hour to switch
-        public const double MaxOfflineSeconds    = 7.0 * 24.0 * 3600.0; // 7 day cap
+        public const double RealSecondsPerCycle = 12.0 * 3600.0;
+        public const double SwitchRealSeconds   = 3600.0;
+        public const double MaxOfflineSeconds   = 7.0 * 24.0 * 3600.0;
 
         // ── save data ────────────────────────────────────────────────────────
-        // Unix timestamp (seconds since epoch, UTC) of the last production tick
         private long lastProductionTimestamp = 0;
-
-        // Unix timestamp when a switch was initiated (0 = not switching)
-        private long switchStartedTimestamp = 0;
-
-        // The production mode we are switching TO (null = not switching)
+        private long switchStartedTimestamp  = 0;
         private SubColonyMode pendingSwitchMode = SubColonyMode.None;
-
-        // Current production mode
-        public SubColonyMode CurrentMode = SubColonyMode.Scavenging;
+        public  SubColonyMode CurrentMode       = SubColonyMode.Scavenging;
 
         // ── tick override ─────────────────────────────────────────────────────
-        // Disable game-tick-based production entirely - we handle it ourselves
         public override int TicksPerProduction => -1;
 
         // ── properties ────────────────────────────────────────────────────────
@@ -46,7 +33,8 @@ namespace VOERealTimeOutpost
             get
             {
                 if (!IsSwitching) return 0;
-                double elapsed = (DateTime.UtcNow - DateTimeOffset.FromUnixTimeSeconds(switchStartedTimestamp).UtcDateTime).TotalSeconds;
+                double elapsed = (DateTime.UtcNow -
+                    DateTimeOffset.FromUnixTimeSeconds(switchStartedTimestamp).UtcDateTime).TotalSeconds;
                 return Math.Max(0, SwitchRealSeconds - elapsed);
             }
         }
@@ -56,7 +44,8 @@ namespace VOERealTimeOutpost
             get
             {
                 if (lastProductionTimestamp == 0) return RealSecondsPerCycle;
-                double elapsed = (DateTime.UtcNow - DateTimeOffset.FromUnixTimeSeconds(lastProductionTimestamp).UtcDateTime).TotalSeconds;
+                double elapsed = (DateTime.UtcNow -
+                    DateTimeOffset.FromUnixTimeSeconds(lastProductionTimestamp).UtcDateTime).TotalSeconds;
                 return Math.Max(0, RealSecondsPerCycle - elapsed);
             }
         }
@@ -65,86 +54,72 @@ namespace VOERealTimeOutpost
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref lastProductionTimestamp,  "lastProductionTimestamp",  0L);
-            Scribe_Values.Look(ref switchStartedTimestamp,   "switchStartedTimestamp",   0L);
-            Scribe_Values.Look(ref pendingSwitchMode,        "pendingSwitchMode",        SubColonyMode.None);
-            Scribe_Values.Look(ref CurrentMode,              "currentMode",              SubColonyMode.Scavenging);
+            Scribe_Values.Look(ref lastProductionTimestamp, "lastProductionTimestamp", 0L);
+            Scribe_Values.Look(ref switchStartedTimestamp,  "switchStartedTimestamp",  0L);
+            Scribe_Values.Look(ref pendingSwitchMode,       "pendingSwitchMode",       SubColonyMode.None);
+            Scribe_Values.Look(ref CurrentMode,             "currentMode",             SubColonyMode.Scavenging);
         }
 
         // ── spawn ─────────────────────────────────────────────────────────────
         public override void SpawnSetup()
         {
             base.SpawnSetup();
-            Log.Message($"[VOERealTimeOutpost] SubColony spawned. CurrentMode={CurrentMode}, lastProductionTimestamp={lastProductionTimestamp}");
+            Log.Message($"[VOERealTimeOutpost] SpawnSetup: mode={CurrentMode}, timestamp={lastProductionTimestamp}");
 
             if (lastProductionTimestamp == 0)
             {
-                // First spawn - start the clock now
                 lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                Log.Message($"[VOERealTimeOutpost] First spawn, initializing timestamp to {lastProductionTimestamp}");
+                Log.Message("[VOERealTimeOutpost] First spawn, clock started.");
             }
             else
             {
-                // Loaded from save - calculate offline production
                 ProcessOfflineProduction();
             }
         }
 
-        // ── offline production calculation ────────────────────────────────────
+        // ── offline production ────────────────────────────────────────────────
         private void ProcessOfflineProduction()
         {
             if (IsSwitching)
             {
-                Log.Message("[VOERealTimeOutpost] ProcessOfflineProduction: outpost was switching, checking if switch completed.");
                 CheckSwitchCompletion();
                 if (IsSwitching)
                 {
-                    Log.Message("[VOERealTimeOutpost] Switch still in progress offline, skipping production.");
+                    Log.Message("[VOERealTimeOutpost] Still switching offline, no production.");
                     return;
                 }
             }
 
             double now         = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            double elapsedSecs = now - lastProductionTimestamp;
+            double elapsedSecs = Math.Min(now - lastProductionTimestamp, MaxOfflineSeconds);
+            int    cycles      = (int)(elapsedSecs / RealSecondsPerCycle);
 
-            // Cap at 7 days
-            if (elapsedSecs > MaxOfflineSeconds)
+            Log.Message($"[VOERealTimeOutpost] Offline: elapsed={elapsedSecs:F0}s, cycles={cycles}, mode={CurrentMode}");
+
+            if (cycles > 0)
             {
-                Log.Message($"[VOERealTimeOutpost] Offline time {elapsedSecs}s exceeds 7-day cap. Capping.");
-                elapsedSecs = MaxOfflineSeconds;
-            }
+                var things = new List<Thing>();
+                for (int i = 0; i < cycles; i++)
+                    things.AddRange(ProduceForMode(CurrentMode));
 
-            int cyclesCompleted = (int)(elapsedSecs / RealSecondsPerCycle);
-            Log.Message($"[VOERealTimeOutpost] Offline: elapsed={elapsedSecs:F0}s, cyclesCompleted={cyclesCompleted}, mode={CurrentMode}");
-
-            if (cyclesCompleted > 0)
-            {
-                var allThings = new List<Thing>();
-                for (int i = 0; i < cyclesCompleted; i++)
-                    allThings.AddRange(ProduceForMode(CurrentMode));
-
-                if (allThings.Any())
+                if (things.Any())
                 {
-                    Deliver(allThings);
-                    Log.Message($"[VOERealTimeOutpost] Delivered {allThings.Count} things from {cyclesCompleted} offline cycles.");
+                    Deliver(things);
+                    Log.Message($"[VOERealTimeOutpost] Delivered {things.Count} items from {cycles} offline cycles.");
                 }
 
-                // Advance timestamp by exactly the cycles completed
-                lastProductionTimestamp += (long)(cyclesCompleted * RealSecondsPerCycle);
+                lastProductionTimestamp += (long)(cycles * RealSecondsPerCycle);
             }
         }
 
-        // ── game tick - check real time ───────────────────────────────────────
+        // ── game tick ─────────────────────────────────────────────────────────
         public override void Tick()
         {
-            // Call base but skip vanilla production (TicksPerProduction = -1 handles that)
             base.Tick();
 
-            // Check switch completion every 250 ticks (~4 seconds)
             if (IsSwitching && Find.TickManager.TicksGame % 250 == 0)
                 CheckSwitchCompletion();
 
-            // Check production cycle every 500 ticks (~8 seconds)
             if (!IsSwitching && Find.TickManager.TicksGame % 500 == 0)
                 CheckProductionCycle();
         }
@@ -153,15 +128,14 @@ namespace VOERealTimeOutpost
         {
             if (lastProductionTimestamp == 0) return;
 
-            double now         = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            double elapsedSecs = now - lastProductionTimestamp;
+            double elapsed = (DateTime.UtcNow -
+                DateTimeOffset.FromUnixTimeSeconds(lastProductionTimestamp).UtcDateTime).TotalSeconds;
 
-            if (elapsedSecs >= RealSecondsPerCycle)
+            if (elapsed >= RealSecondsPerCycle)
             {
-                Log.Message($"[VOERealTimeOutpost] Production cycle complete! elapsed={elapsedSecs:F0}s, mode={CurrentMode}");
+                Log.Message($"[VOERealTimeOutpost] Cycle complete! elapsed={elapsed:F0}s, mode={CurrentMode}");
                 var things = ProduceForMode(CurrentMode).ToList();
-                if (things.Any())
-                    Deliver(things);
+                if (things.Any()) Deliver(things);
                 lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             }
         }
@@ -170,46 +144,35 @@ namespace VOERealTimeOutpost
         {
             if (!IsSwitching) return;
 
-            double now     = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            double elapsed = now - switchStartedTimestamp;
+            double elapsed = (DateTime.UtcNow -
+                DateTimeOffset.FromUnixTimeSeconds(switchStartedTimestamp).UtcDateTime).TotalSeconds;
 
             if (elapsed >= SwitchRealSeconds)
             {
-                Log.Message($"[VOERealTimeOutpost] Switch complete! Switching from {CurrentMode} to {pendingSwitchMode}");
-                CurrentMode              = pendingSwitchMode;
-                pendingSwitchMode        = SubColonyMode.None;
-                switchStartedTimestamp   = 0;
-                lastProductionTimestamp  = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                Log.Message($"[VOERealTimeOutpost] Switch complete: {CurrentMode} -> {pendingSwitchMode}");
+                CurrentMode             = pendingSwitchMode;
+                pendingSwitchMode       = SubColonyMode.None;
+                switchStartedTimestamp  = 0;
+                lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
                 Messages.Message(
-                    $"{Label} has finished switching production mode to {CurrentMode.Label()}.",
-                    new LookTargets(this),
-                    MessageTypeDefOf.PositiveEvent);
+                    $"{Label} finished switching to {CurrentMode.Label()}.",
+                    new LookTargets(this), MessageTypeDefOf.PositiveEvent);
             }
         }
 
-        // ── switch mode ───────────────────────────────────────────────────────
-        public void StartSwitch(SubColonyMode targetMode)
+        // ── switch ────────────────────────────────────────────────────────────
+        public void StartSwitch(SubColonyMode target)
         {
-            if (targetMode == CurrentMode)
-            {
-                Log.Warning($"[VOERealTimeOutpost] StartSwitch called with same mode ({targetMode}). Ignoring.");
-                return;
-            }
-            if (IsSwitching)
-            {
-                Log.Warning("[VOERealTimeOutpost] StartSwitch called while already switching. Ignoring.");
-                return;
-            }
+            if (target == CurrentMode || IsSwitching) return;
 
-            Log.Message($"[VOERealTimeOutpost] Starting switch from {CurrentMode} to {targetMode}");
-            pendingSwitchMode      = targetMode;
+            Log.Message($"[VOERealTimeOutpost] Starting switch: {CurrentMode} -> {target}");
+            pendingSwitchMode      = target;
             switchStartedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             Messages.Message(
-                $"{Label} is switching production to {targetMode.Label()}. Will take 1 real-time hour.",
-                new LookTargets(this),
-                MessageTypeDefOf.NeutralEvent);
+                $"{Label} is switching to {target.Label()}. Ready in 1 real-time hour.",
+                new LookTargets(this), MessageTypeDefOf.NeutralEvent);
         }
 
         // ── production ────────────────────────────────────────────────────────
@@ -217,23 +180,65 @@ namespace VOERealTimeOutpost
         {
             switch (mode)
             {
-                case SubColonyMode.Scavenging:
-                    return ProduceScavenging();
+                case SubColonyMode.Scavenging: return ProduceScavenging();
+                case SubColonyMode.Farming:    return ProduceFarming();
                 default:
-                    Log.Warning($"[VOERealTimeOutpost] Unknown mode {mode}, no production.");
+                    Log.Warning($"[VOERealTimeOutpost] No production for mode {mode}");
                     return Enumerable.Empty<Thing>();
             }
         }
 
         private IEnumerable<Thing> ProduceScavenging()
         {
-            // Mirror Outpost_Scavenging logic:
-            // random loot 750-2000 market value, scaled by pawn count
             float pawnMult = Mathf.Clamp(0.5f + PawnCount * 0.5f, 0.5f, 3f);
             var parms = default(ThingSetMakerParams);
             parms.totalMarketValueRange = new FloatRange(750f * pawnMult, 2000f * pawnMult);
-            Log.Message($"[VOERealTimeOutpost] ProduceScavenging: pawnCount={PawnCount}, valueRange={parms.totalMarketValueRange}");
+            Log.Message($"[VOERealTimeOutpost] Scavenging: pawns={PawnCount}, range={parms.totalMarketValueRange}");
             return ThingSetMakerDefOf.Reward_ItemsStandard.root.Generate(parms);
+        }
+
+        private IEnumerable<Thing> ProduceFarming()
+        {
+            // Default crop: rice. Amount based on Plants skill across all pawns,
+            // mirroring the formula from Outpost_Farming (45 / growDays * harvestYield * skill)
+            ThingDef ricePlant    = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_Rice");
+            ThingDef riceHarvest  = ricePlant?.plant?.harvestedThingDef
+                                    ?? ThingDefOf.RawRice;
+
+            int totalPlantsSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0);
+            float growDays        = ricePlant?.plant?.growDays ?? 6f;
+            float harvestYield    = ricePlant?.plant?.harvestYield ?? 6f;
+            int amountPerSkill    = Mathf.FloorToInt(45f / growDays * harvestYield);
+            int totalAmount       = Mathf.Max(1, amountPerSkill * totalPlantsSkill);
+
+            Log.Message($"[VOERealTimeOutpost] Farming (rice): plantsSkill={totalPlantsSkill}, amountPerSkill={amountPerSkill}, total={totalAmount}");
+
+            var rice = ThingMaker.MakeThing(riceHarvest);
+            rice.stackCount = totalAmount;
+            return new List<Thing> { rice };
+        }
+
+        // ── debug: adjust timestamp ───────────────────────────────────────────
+        /// <summary>
+        /// Shift the production timestamp by deltaSeconds.
+        /// Negative = closer to firing. If shifting past zero, trigger immediately
+        /// and reset cleanly — no carry-over.
+        /// </summary>
+        public void DebugShiftTimestamp(double deltaSeconds)
+        {
+            lastProductionTimestamp -= (long)deltaSeconds;
+
+            double now     = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            double elapsed = now - lastProductionTimestamp;
+
+            if (elapsed >= RealSecondsPerCycle)
+            {
+                Log.Message("[VOERealTimeOutpost] Debug shift triggered production.");
+                var things = ProduceForMode(CurrentMode).ToList();
+                if (things.Any()) Deliver(things);
+                // Reset cleanly — no overage carry
+                lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            }
         }
 
         // ── inspect string ────────────────────────────────────────────────────
@@ -245,21 +250,20 @@ namespace VOERealTimeOutpost
             {
                 double hrs  = SwitchSecondsRemaining / 3600.0;
                 double mins = (SwitchSecondsRemaining % 3600.0) / 60.0;
-                return baseStr +
-                    $"\nSwitching to {pendingSwitchMode.Label()}: {(int)hrs}h {(int)mins}m remaining (real time)";
+                return baseStr + $"\nSwitching to {pendingSwitchMode.Label()}: {(int)hrs}h {(int)mins}m remaining";
             }
 
-            double cycleHrs  = CycleSecondsRemaining / 3600.0;
-            double cycleMins = (CycleSecondsRemaining % 3600.0) / 60.0;
+            double cHrs  = CycleSecondsRemaining / 3600.0;
+            double cMins = (CycleSecondsRemaining % 3600.0) / 60.0;
             return baseStr +
-                $"\nMode: {CurrentMode.Label()}" +
-                $"\nNext production: {(int)cycleHrs}h {(int)cycleMins}m (real time)";
+                   $"\nMode: {CurrentMode.Label()}" +
+                   $"\nNext production: {(int)cHrs}h {(int)cMins}m (real time)";
         }
 
         public override string ProductionString() =>
             IsSwitching
                 ? $"Switching to {pendingSwitchMode.Label()}..."
-                : $"Producing via {CurrentMode.Label()} every 12 real hours";
+                : $"{CurrentMode.Label()} — next cycle in {(int)(CycleSecondsRemaining / 3600)}h {(int)((CycleSecondsRemaining % 3600) / 60)}m";
 
         // ── gizmos ────────────────────────────────────────────────────────────
         public override IEnumerable<Gizmo> GetGizmos()
@@ -269,22 +273,58 @@ namespace VOERealTimeOutpost
 
             yield return new Command_Action
             {
-                defaultLabel = "Switch Production",
-                defaultDesc  = "Switch what this sub-colony produces. Takes 1 real-time hour.",
-                icon         = TexButton.Search,
-                action       = () => Find.WindowStack.Add(new Dialog_SwitchProduction(this)),
-                Disabled     = IsSwitching,
-                disabledReason = IsSwitching ? "Already switching production mode." : null
+                defaultLabel   = "Switch Production",
+                defaultDesc    = "Switch what this sub-colony produces. Takes 1 real-time hour.",
+                icon           = TexButton.Search,
+                action         = () => Find.WindowStack.Add(new Dialog_SwitchProduction(this)),
+                Disabled       = IsSwitching,
+                disabledReason = IsSwitching ? "Already switching." : null
             };
+
+            if (DebugSettings.ShowDevGizmos)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "Dev: -10 hours",
+                    defaultDesc  = "Subtract 10 hours from production timer.",
+                    action       = () => DebugShiftTimestamp(10 * 3600)
+                };
+                yield return new Command_Action
+                {
+                    defaultLabel = "Dev: -1 hour",
+                    defaultDesc  = "Subtract 1 hour from production timer.",
+                    action       = () => DebugShiftTimestamp(3600)
+                };
+                yield return new Command_Action
+                {
+                    defaultLabel = "Dev: +1 hour",
+                    defaultDesc  = "Add 1 hour to production timer (delays production).",
+                    action       = () =>
+                    {
+                        lastProductionTimestamp += 3600;
+                        Log.Message("[VOERealTimeOutpost] Debug: +1 hour added to timer.");
+                    }
+                };
+                yield return new Command_Action
+                {
+                    defaultLabel = "Dev: +10 hours",
+                    defaultDesc  = "Add 10 hours to production timer (delays production).",
+                    action       = () =>
+                    {
+                        lastProductionTimestamp += 36000;
+                        Log.Message("[VOERealTimeOutpost] Debug: +10 hours added to timer.");
+                    }
+                };
+            }
         }
     }
 
-    // ── production mode enum ──────────────────────────────────────────────────
+    // ── mode enum ─────────────────────────────────────────────────────────────
     public enum SubColonyMode
     {
         None,
-        Scavenging
-        // Future: Farming, Mining, Hunting, Drilling, Town
+        Scavenging,
+        Farming
     }
 
     public static class SubColonyModeExtensions
@@ -294,6 +334,7 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging: return "Scavenging";
+                case SubColonyMode.Farming:    return "Farming (Rice)";
                 case SubColonyMode.None:       return "None";
                 default:                       return mode.ToString();
             }
@@ -304,8 +345,13 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging:
-                    return "Scouts nearby ruins and abandoned settlements for valuable loot. " +
-                           "Output scales with pawn count. Produces random goods worth 750-2000 silver per cycle.";
+                    return "Scouts nearby ruins for valuable loot.\n" +
+                           "Output scales with pawn count.\n" +
+                           "Produces random goods worth 750–2000 silver per cycle.";
+                case SubColonyMode.Farming:
+                    return "Grows and harvests rice.\n" +
+                           "Output scales with cumulative Plants skill.\n" +
+                           "Defaults to rice; more crops coming later.";
                 default:
                     return "Unknown production mode.";
             }
