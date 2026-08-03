@@ -19,7 +19,7 @@ namespace VOERealTimeOutpost
         private static readonly List<SubColonyMode> AvailableModes = new List<SubColonyMode>
         {
             SubColonyMode.Scavenging,
-            SubColonyMode.Farming,
+            SubColonyMode.FoodProcessingPlant,
         };
 
         public Dialog_SwitchProduction(Outpost_SubColony outpost)
@@ -112,6 +112,10 @@ namespace VOERealTimeOutpost
         }
     }
 
+    /// <summary>
+    /// Texture cache for mode icons. Add entries here as modes are added.
+    /// For for the outpost switching menu mind you. not the world map itself
+    /// </summary>
     public static class SubColonyTextures
     {
         private static Texture2D _scavengingIcon;
@@ -127,6 +131,8 @@ namespace VOERealTimeOutpost
                     return _scavengingIcon;
                 case SubColonyMode.Farming:
                     if (_farmingIcon == null)
+                        // in our mod we have the enum SubColonyMode.FoodProcessingPlant
+                        // it uses the farming icon though.
                         _farmingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostFarming", false);
                     return _farmingIcon;
                 default:
