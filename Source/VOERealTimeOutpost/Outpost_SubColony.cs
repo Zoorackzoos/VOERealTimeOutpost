@@ -194,6 +194,7 @@ namespace VOERealTimeOutpost
             {
                 case SubColonyMode.Scavenging: return ProduceScavenging();
                 case SubColonyMode.FoodProcessingPlant:    return ProduceFoodProcessingPlant();
+                case SubColonyMode.Mine: return ProduceMining();
                 default:
                     Log.Warning($"[VOERealTimeOutpost] No production for mode {mode}");
                     return Enumerable.Empty<Thing>();
@@ -493,7 +494,8 @@ namespace VOERealTimeOutpost
                            "Output scales with cumulative plants and cooking skill.";
                 case SubColonyMode.Mine:
                     return "Produces random raw ores.\n" +
-                           "Outpost scales with cumulative mining skills.";
+                           "Outpost scales with cumulative mining skills.\n" +
+                           "Stone blocks, common, uncommon, and rare ores can be mined by random chance.";
                 default:
                     return "Unknown production mode.";
             }
