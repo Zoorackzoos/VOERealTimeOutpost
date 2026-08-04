@@ -218,15 +218,23 @@ namespace VOERealTimeOutpost
 			 * the farming outpost in VOE uses (45 / growDays * harvestYield * skill)
 			 * i'm confused on how that works tbh
 			 */ 
-            
             ThingDef packagedSurvivalMealThingDef = DefDatabase<ThingDef>.GetNamedSilentFail("MealSurvivalPack");
+            
             int totalPlantsSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0);
             int totalCookingSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Cooking)?.Level ?? 0);
-            int totalAmount       = Mathf.Max(1, totalCookingSkill * totalPlantsSkill);
+            
+            int averagePlantsSkill  = (int)Math.Floor(CapablePawns.Average(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0));
+            int averageCookingSkill  = (int)Math.Floor(CapablePawns.Average(p => p.skills?.GetSkill(SkillDefOf.Cooking)?.Level ?? 0));
+            
+            int totalAmount       = Mathf.Max(1,
+                                                 (totalCookingSkill / averageCookingSkill) 
+                                                 *
+                                                 (totalPlantsSkill / averagePlantsSkill)
+                                                 );
+            
             Log.Message($"[VOERealTimeOutpost] FoodProcessingPlant: plantsSkill={totalPlantsSkill}, totalCookingSkill={totalCookingSkill}, total={totalAmount}");
             var packagedSurvivalMealsVar = ThingMaker.MakeThing(packagedSurvivalMealThingDef);
             packagedSurvivalMealsVar.stackCount = totalAmount;
-
             return new List<Thing> { packagedSurvivalMealsVar };
         }
 
