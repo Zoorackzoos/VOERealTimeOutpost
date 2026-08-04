@@ -146,7 +146,7 @@ namespace VOERealTimeOutpost
             if (elapsed >= RealSecondsPerCycle)
             {
                 Log.Message($"[VOERealTimeOutpost] Cycle complete! elapsed={elapsed:F0}s, mode={CurrentMode}");
-                var things = ProduceForMode(CurrentMode).ToList();
+                var things = (ProduceForMode(CurrentMode) ?? Enumerable.Empty<Thing>()).ToList();
                 if (things.Any()) Deliver(things);
                 lastProductionTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             }
@@ -348,25 +348,39 @@ namespace VOERealTimeOutpost
         /// </summary>
         private IEnumerable<Thing> ProduceTown()
         {
-            float chance = 1f;
-            var newPawns = new List<Pawn>();
+            float chance  = 1f;
+            var newPawns  = new List<Pawn>();
+
             foreach (var pawn in CapablePawns)
+            {
                 if (Rand.Chance(pawn.skills.GetSkill(SkillDefOf.Social).Level * chance / 100f))
                 {
                     var newPawn = PawnGenerator.GeneratePawn(pawn.kindDef, pawn.Faction);
                     newPawn.SetFaction(pawn.Faction, pawn);
                     newPawns.Add(newPawn);
+                    Log.Message($"[VOERealTimeOutpost] Town: recruited {newPawn.LabelShort}");
                 }
+            }
 
             if (newPawns.Any())
-                Find.LetterStack.ReceiveLetter("Outposts.Letters.Recruit.Label".Translate(Name),
-                    "Outposts.Letters.Recruit.Desc".Translate(Name, newPawns.Select(pawn => pawn.NameFullColored.ToString()).ToLineList("  - ")),
+            {
+                Find.LetterStack.ReceiveLetter(
+                    "Outposts.Letters.Recruit.Label".Translate(Name),
+                    "Outposts.Letters.Recruit.Desc".Translate(Name,
+                        newPawns.Select(p => p.NameFullColored.ToString()).ToLineList("  - ")),
                     LetterDefOf.PositiveEvent,
                     new LookTargets(Gen.YieldSingle(this)));
 
-            foreach (var pawn in newPawns) AddPawn(pawn);
+                foreach (var pawn in newPawns)
+                    AddPawn(pawn);
+            }
+            else
+            {
+                Log.Message("[VOERealTimeOutpost] Town: no recruits this cycle.");
+            }
 
-            return null;
+            // Town produces pawns not things - return empty so Deliver() is not called
+            return Enumerable.Empty<Thing>();
         }
 
         // ── debug: adjust timestamp ───────────────────────────────────────────
