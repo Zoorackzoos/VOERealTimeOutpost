@@ -20,7 +20,8 @@ namespace VOERealTimeOutpost
         {
             SubColonyMode.Scavenging,
             //used to be called farming, but it produces packaged surviavl meals only now
-            SubColonyMode.FoodProcessingPlant, 
+            SubColonyMode.FoodProcessingPlant,
+            SubColonyMode.Mine
         };
 
         public Dialog_SwitchProduction(Outpost_SubColony outpost)
@@ -115,7 +116,7 @@ namespace VOERealTimeOutpost
 
     /// <summary>
     /// Texture cache for mode icons. Add entries here as modes are added.
-    /// For for the outpost switching menu mind you. not the world map itself
+    /// For the outpost switching menu mind you. not the world map itself
     /// </summary>
     public static class SubColonyTextures
     {
@@ -127,6 +128,7 @@ namespace VOERealTimeOutpost
          */
         private static Texture2D _scavengingIcon;
         private static Texture2D _farmingIcon;
+        private static Texture2D _mineIcon;
 
         public static Texture2D GetModeIcon(SubColonyMode mode)
         {
@@ -142,6 +144,12 @@ namespace VOERealTimeOutpost
                         // it uses the farming icon though.
                         _farmingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostFarming", false);
                     return _farmingIcon;
+                case SubColonyMode.Mine:
+                    if (_mineIcon == null)
+                        // in our mod we have the enum SubColonyMode.FoodProcessingPlant
+                        // it uses the farming icon though.
+                        _mineIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostMine", false);
+                    return _mineIcon;
                 default:
                     return null;
             }

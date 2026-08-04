@@ -238,6 +238,106 @@ namespace VOERealTimeOutpost
             packagedSurvivalMealsVar.stackCount = totalAmount;
             return new List<Thing> { packagedSurvivalMealsVar };
         }
+        
+        /// <summary>
+        /// Mines random ores or blocks. No gizmo selection button involved like the normal mine.
+        /// 
+        /// if it's a ore, there's less of it based on its rarity.
+        /// sandstone, limestone, marble, granite, slate : common
+        /// steel : common
+        /// jade, uranuim : uncommon
+        /// components (compacted machinery), gold, plasteel, silver : rare
+        ///
+        /// scales with total colonist mining skill.
+        /// </summary>
+        /// <returns></returns>
+        private IEnumerable<Thing> ProduceMining()
+        {
+            int totalMiningSkill = CapablePawns
+                .Sum(p => p.skills?.GetSkill(SkillDefOf.Mining)?.Level ?? 0);
+
+            Log.Message($"[VOERealTimeOutpost] Mining: totalMiningSkill={totalMiningSkill}, pawns={PawnCount}");
+
+            if (totalMiningSkill <= 0)
+            {
+                Log.Message("[VOERealTimeOutpost] Mining: no Mining skill, no output.");
+                yield break;
+            }
+
+            // ── Stone blocks from the world tile's natural rock types ─────────────
+            // Mirror Outpost_Mining: mine the rocks that naturally occur on this tile
+            var rockTypes = Find.World.NaturalRockTypesIn(Tile).ToList();
+            Log.Message($"[VOERealTimeOutpost] Mining: {rockTypes.Count} rock types on tile.");
+
+            foreach (ThingDef rock in rockTypes)
+            {
+                // Get the block product the same way vanilla and VOE do
+                var butcherProduct = rock?.building?.mineableThing?.butcherProducts?.FirstOrDefault();
+                ThingDef block     = butcherProduct?.thingDef;
+                if (block == null) continue;
+
+                // Amount per pawn per rock type: base 5 + 1 per 2 mining levels
+                int amountPerPawn  = 5 + totalMiningSkill / (2 * Mathf.Max(1, PawnCount));
+                int totalAmount    = Mathf.Max(1, amountPerPawn * PawnCount);
+
+                Log.Message($"[VOERealTimeOutpost] Mining: producing {totalAmount}x {block.label}");
+
+                Thing output       = ThingMaker.MakeThing(block);
+                output.stackCount  = Mathf.Min(totalAmount, block.stackLimit);
+                yield return output;
+            }
+
+            // ── Ores: weighted random selection based on rarity ───────────────────
+            // Weights: higher = more common. Each tier rolls independently.
+            // A skill gate keeps rare ores locked until pawns are skilled enough.
+            var oreTable = new List<(string defName, int weight, int minSkill, int baseAmount)>
+            {
+                // Common stones - no skill gate
+                ("Steel",               60,  0,  15),
+                // Uncommon
+                ("Jade",                30, 10,   8),
+                ("Uranium",             20, 15,   5),
+                // Rare
+                ("Silver",              15, 20,   6),
+                ("Gold",                10, 25,   3),
+                ("Plasteel",             8, 30,   2),
+                ("ComponentIndustrial",  5, 35,   1),
+            };
+
+            foreach (var (defName, weight, minSkill, baseAmount) in oreTable)
+            {
+                // Skill gate: cumulative mining skill must meet minimum
+                if (totalMiningSkill < minSkill)
+                {
+                    Log.Message($"[VOERealTimeOutpost] Mining: skipping {defName}, need skill {minSkill}, have {totalMiningSkill}");
+                    continue;
+                }
+
+                ThingDef ore = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                if (ore == null)
+                {
+                    Log.Warning($"[VOERealTimeOutpost] Mining: could not find ThingDef '{defName}', skipping.");
+                    continue;
+                }
+
+                // Roll weighted chance: weight out of 100
+                if (!Rand.Chance(weight / 100f))
+                {
+                    Log.Message($"[VOERealTimeOutpost] Mining: {defName} did not roll (weight={weight})");
+                    continue;
+                }
+
+                // Scale amount with skill
+                float skillMult   = 1f + (totalMiningSkill - minSkill) / 20f;
+                int totalAmount   = Mathf.Max(1, Mathf.RoundToInt(baseAmount * PawnCount * skillMult));
+
+                Log.Message($"[VOERealTimeOutpost] Mining: producing {totalAmount}x {ore.label} (skillMult={skillMult:F2})");
+
+                Thing output      = ThingMaker.MakeThing(ore);
+                output.stackCount = Mathf.Min(totalAmount, ore.stackLimit);
+                yield return output;
+            }
+        }
 
         // ── debug: adjust timestamp ───────────────────────────────────────────
         /// <summary>
@@ -362,7 +462,8 @@ namespace VOERealTimeOutpost
     {
         None,
         Scavenging,
-		FoodProcessingPlant
+		FoodProcessingPlant,
+        Mine
     }
 
     public static class SubColonyModeExtensions
@@ -372,7 +473,8 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging: return "Scavenging";
-                case SubColonyMode.FoodProcessingPlant:    return "Food Processing Plant";
+                case SubColonyMode.FoodProcessingPlant: return "Food Processing Plant";
+                case SubColonyMode.Mine: return "Mine";
                 case SubColonyMode.None:       return "None";
                 default:                       return mode.ToString();
             }
@@ -388,7 +490,10 @@ namespace VOERealTimeOutpost
                            "Produces random goods worth 750–2000 silver per cycle.";
                 case SubColonyMode.FoodProcessingPlant:
                     return "Produces packaged survival meals.\n" +
-                           "Output scales with cumulative plants and cooking skill..\n";
+                           "Output scales with cumulative plants and cooking skill.";
+                case SubColonyMode.Mine:
+                    return "Produces random raw ores.\n" +
+                           "Outpost scales with cumulative mining skills.";
                 default:
                     return "Unknown production mode.";
             }
