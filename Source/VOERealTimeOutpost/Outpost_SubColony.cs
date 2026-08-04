@@ -493,9 +493,8 @@ namespace VOERealTimeOutpost
                     return "Produces packaged survival meals.\n" +
                            "Output scales with cumulative plants and cooking skill.";
                 case SubColonyMode.Mine:
-                    return "Produces random raw ores.\n" +
-                           "Outpost scales with cumulative mining skills.\n" +
-                           "Stone blocks, common, uncommon, and rare ores can be mined by random chance.";
+                    return "Produces random raw ores or stone blocks.\n" +
+                           "Outpost scales with cumulative mining skills.";
                 default:
                     return "Unknown production mode.";
             }
