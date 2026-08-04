@@ -195,6 +195,7 @@ namespace VOERealTimeOutpost
                 case SubColonyMode.Scavenging: return ProduceScavenging();
                 case SubColonyMode.FoodProcessingPlant:    return ProduceFoodProcessingPlant();
                 case SubColonyMode.Mine: return ProduceMining();
+                case SubColonyMode.Town: return ProduceTown(); // Town doesn't return a IEnumerable<THing>. i make it return null.
                 default:
                     Log.Warning($"[VOERealTimeOutpost] No production for mode {mode}");
                     return Enumerable.Empty<Thing>();
@@ -340,6 +341,34 @@ namespace VOERealTimeOutpost
             }
         }
 
+        /// <summary>
+        /// recruits random pawns to the town.
+        ///
+        /// this function is gotten from Outpost_Town.cs
+        /// </summary>
+        private IEnumerable<Thing> ProduceTown()
+        {
+            float chance = 1f;
+            var newPawns = new List<Pawn>();
+            foreach (var pawn in CapablePawns)
+                if (Rand.Chance(pawn.skills.GetSkill(SkillDefOf.Social).Level * chance / 100f))
+                {
+                    var newPawn = PawnGenerator.GeneratePawn(pawn.kindDef, pawn.Faction);
+                    newPawn.SetFaction(pawn.Faction, pawn);
+                    newPawns.Add(newPawn);
+                }
+
+            if (newPawns.Any())
+                Find.LetterStack.ReceiveLetter("Outposts.Letters.Recruit.Label".Translate(Name),
+                    "Outposts.Letters.Recruit.Desc".Translate(Name, newPawns.Select(pawn => pawn.NameFullColored.ToString()).ToLineList("  - ")),
+                    LetterDefOf.PositiveEvent,
+                    new LookTargets(Gen.YieldSingle(this)));
+
+            foreach (var pawn in newPawns) AddPawn(pawn);
+
+            return null;
+        }
+
         // ── debug: adjust timestamp ───────────────────────────────────────────
         /// <summary>
         /// Shift the production timestamp by deltaSeconds.
@@ -464,7 +493,8 @@ namespace VOERealTimeOutpost
         None,
         Scavenging,
 		FoodProcessingPlant,
-        Mine
+        Mine,
+        Town
     }
 
     public static class SubColonyModeExtensions
@@ -487,14 +517,16 @@ namespace VOERealTimeOutpost
             {
                 case SubColonyMode.Scavenging:
                     return "Scouts nearby ruins for valuable loot.\n" +
-                           "Output scales with pawn count.\n" +
-                           "Produces random goods worth 750–2000 silver per cycle.";
+                           "Output scales with pawn count.";
                 case SubColonyMode.FoodProcessingPlant:
                     return "Produces packaged survival meals.\n" +
                            "Output scales with cumulative plants and cooking skill.";
                 case SubColonyMode.Mine:
                     return "Produces random raw ores or stone blocks.\n" +
                            "Outpost scales with cumulative mining skills.";
+                case SubColonyMode.Town:
+                    return "Recruits random pawns to the town over time.\n" +
+                           "Outpost scales with social skills.";
                 default:
                     return "Unknown production mode.";
             }
