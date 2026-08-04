@@ -148,7 +148,7 @@ namespace VOERealTimeOutpost
                     if (_mineIcon == null)
                         // in our mod we have the enum SubColonyMode.FoodProcessingPlant
                         // it uses the farming icon though.
-                        _mineIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostMine", false);
+                        _mineIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostMining", false);
                     return _mineIcon;
                 default:
                     return null;
