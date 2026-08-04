@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>VOE Real Time Outpost</name>
-  <packageId>Zoorackzoos.VOERealTimeOutpost</packageId>
+  <packageId>Zoorackzoos.VanillaOutpostsExpandedRealTimeOutpost</packageId>
   <author>Zoorackzoos</author>
   <description>
 Adds a Sub-Colony outpost to Vanilla Outposts Expanded that produces in real wall-clock time instead of game time.
 
-Your sub-colony keeps working while the game is paused or even closed. When you load your save, offline production is calculated automatically (capped at 7 days).
+Your sub-colony keeps working while the game is paused or even closed. When you load your save, offline production is calculated automatically (capped at 7 days so your save doesn't bloat).
 
 Switch between production modes at any time - switching takes 1 real-time hour of downtime.
 
-Currently implemented: Scavenging
+Currently implemented:
+    * scavenging (finds random relics)
+    * food production plant (makes packed survival meals)
+    * mining (mines random stones and ores sometimes)
+    * town (recruits pawns)
 
 Requires: Vanilla Expanded Framework + Vanilla Outposts Expanded.
   </description>
