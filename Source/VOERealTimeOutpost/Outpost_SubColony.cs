@@ -226,6 +226,7 @@ namespace VOERealTimeOutpost
             int averagePlantsSkill  = (int)Math.Floor(CapablePawns.Average(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0));
             int averageCookingSkill  = (int)Math.Floor(CapablePawns.Average(p => p.skills?.GetSkill(SkillDefOf.Cooking)?.Level ?? 0));
             
+            // this formula is probably fine :-/. people can complain and i'll hcange it. no big E.
             int totalAmount       = Mathf.Max(1,
                                                  (totalCookingSkill / averageCookingSkill) 
                                                  *
@@ -371,7 +372,7 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging: return "Scavenging";
-                case SubColonyMode.FoodProcessingPlant:    return "FoodProcessingPlant";
+                case SubColonyMode.FoodProcessingPlant:    return "Food Processing Plant";
                 case SubColonyMode.None:       return "None";
                 default:                       return mode.ToString();
             }
