@@ -19,7 +19,8 @@ namespace VOERealTimeOutpost
         private static readonly List<SubColonyMode> AvailableModes = new List<SubColonyMode>
         {
             SubColonyMode.Scavenging,
-            SubColonyMode.FoodProcessingPlant,
+            //used to be called farming, but it produces packaged surviavl meals only now
+            SubColonyMode.FoodProcessingPlant, 
         };
 
         public Dialog_SwitchProduction(Outpost_SubColony outpost)
@@ -118,6 +119,12 @@ namespace VOERealTimeOutpost
     /// </summary>
     public static class SubColonyTextures
     {
+        /*
+         * i thought about refactoring this function to only be the lookup of .Get
+         * but turns out the reason it's strucutred like this is because with pocket if statemnts
+         * multiple .Get calls don't have to be called. becuase the 2 variables below are persistant
+         * that's why Claude said it "caches them"
+         */
         private static Texture2D _scavengingIcon;
         private static Texture2D _farmingIcon;
 
@@ -129,7 +136,7 @@ namespace VOERealTimeOutpost
                     if (_scavengingIcon == null)
                         _scavengingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostScavenging", false);
                     return _scavengingIcon;
-                case SubColonyMode.Farming:
+                case SubColonyMode.FoodProcessingPlant:
                     if (_farmingIcon == null)
                         // in our mod we have the enum SubColonyMode.FoodProcessingPlant
                         // it uses the farming icon though.

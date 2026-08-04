@@ -9,20 +9,32 @@ using Verse;
 
 namespace VOERealTimeOutpost
 {
+    /// <summary>
+    /// A sub-colony outpost that produces in real wall-clock time instead of game time.
+    /// Production cycles are 12 real hours. Offline production is calculated on load,
+    /// capped at 7 days to prevent save bloat.
+    /// </summary>
     public class Outpost_SubColony : Outpost
     {
         // ── constants ────────────────────────────────────────────────────────
+		// hour in seconds = 3600.0 
         public const double RealSecondsPerCycle = 12.0 * 3600.0;
         public const double SwitchRealSeconds   = 3600.0;
-        public const double MaxOfflineSeconds   = 7.0 * 24.0 * 3600.0;
+        public const double MaxOfflineSeconds   = 7.0 * 24.0 * 3600.0; // a week, aka 7 days
 
         // ── save data ────────────────────────────────────────────────────────
+        // Unix timestamp (seconds since epoch, UTC) of the last production tick
         private long lastProductionTimestamp = 0;
         private long switchStartedTimestamp  = 0;
+
+        // The production mode we are switching TO (null = not switching)
         private SubColonyMode pendingSwitchMode = SubColonyMode.None;
-        public  SubColonyMode CurrentMode       = SubColonyMode.Scavenging;
+
+        // Current production mode
+        public  SubColonyMode CurrentMode = SubColonyMode.Scavenging; // the outpost defaults to scavening 
 
         // ── tick override ─────────────────────────────────────────────────────
+        // "Disable game-tick-based production entirely - we handle it ourselves"
         public override int TicksPerProduction => -1;
 
         // ── properties ────────────────────────────────────────────────────────
@@ -181,7 +193,7 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging: return ProduceScavenging();
-                case SubColonyMode.Farming:    return ProduceFarming();
+                case SubColonyMode.FoodProcessingPlant:    return ProduceFoodProcessingPlant();
                 default:
                     Log.Warning($"[VOERealTimeOutpost] No production for mode {mode}");
                     return Enumerable.Empty<Thing>();
@@ -197,26 +209,25 @@ namespace VOERealTimeOutpost
             return ThingSetMakerDefOf.Reward_ItemsStandard.root.Generate(parms);
         }
 
-        private IEnumerable<Thing> ProduceFarming()
+        private IEnumerable<Thing> ProduceFoodProcessingPlant()
         {
-            // TODO: make this more flexible. instead of producing only rice it has to produce every crop. 
-            // Default crop: rice. Amount based on Plants skill across all pawns,
-            // mirroring the formula from Outpost_Farming (45 / growDays * harvestYield * skill)
-            ThingDef ricePlant    = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_Rice");
-            ThingDef riceHarvest  = ricePlant?.plant?.harvestedThingDef
-                                    ?? DefDatabase<ThingDef>.GetNamed("RawRice");
-
+			/*
+			 * the food processing plant scales based on plants and cooking.
+			 * it scales on this because lore-wise the pawns are farming and cooking at the same time
+			 *
+			 * the farming outpost in VOE uses (45 / growDays * harvestYield * skill)
+			 * i'm confused on how that works tbh
+			 */ 
+            
+            ThingDef packagedSurvivalMealThingDef = DefDatabase<ThingDef>.GetNamedSilentFail("MealSurvivalPack");
             int totalPlantsSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Plants)?.Level ?? 0);
-            float growDays        = ricePlant?.plant?.growDays ?? 6f;
-            float harvestYield    = ricePlant?.plant?.harvestYield ?? 6f;
-            int amountPerSkill    = Mathf.FloorToInt(45f / growDays * harvestYield);
-            int totalAmount       = Mathf.Max(1, amountPerSkill * totalPlantsSkill);
+            int totalCookingSkill  = CapablePawns.Sum(p => p.skills?.GetSkill(SkillDefOf.Cooking)?.Level ?? 0);
+            int totalAmount       = Mathf.Max(1, totalCookingSkill * totalPlantsSkill);
+            Log.Message($"[VOERealTimeOutpost] FoodProcessingPlant: plantsSkill={totalPlantsSkill}, totalCookingSkill={totalCookingSkill}, total={totalAmount}");
+            var packagedSurvivalMealsVar = ThingMaker.MakeThing(packagedSurvivalMealThingDef);
+            packagedSurvivalMealsVar.stackCount = totalAmount;
 
-            Log.Message($"[VOERealTimeOutpost] Farming (rice): plantsSkill={totalPlantsSkill}, amountPerSkill={amountPerSkill}, total={totalAmount}");
-
-            var rice = ThingMaker.MakeThing(riceHarvest);
-            rice.stackCount = totalAmount;
-            return new List<Thing> { rice };
+            return new List<Thing> { packagedSurvivalMealsVar };
         }
 
         // ── debug: adjust timestamp ───────────────────────────────────────────
@@ -337,12 +348,12 @@ namespace VOERealTimeOutpost
         }
     }
 
-    // ── mode enum ─────────────────────────────────────────────────────────────
+    // ── production mode enum ─────────────────────────────────────────────────────────────
     public enum SubColonyMode
     {
         None,
         Scavenging,
-        Farming
+		FoodProcessingPlant
     }
 
     public static class SubColonyModeExtensions
@@ -352,7 +363,7 @@ namespace VOERealTimeOutpost
             switch (mode)
             {
                 case SubColonyMode.Scavenging: return "Scavenging";
-                case SubColonyMode.Farming:    return "Farming (Rice)";
+                case SubColonyMode.FoodProcessingPlant:    return "FoodProcessingPlant";
                 case SubColonyMode.None:       return "None";
                 default:                       return mode.ToString();
             }
@@ -366,10 +377,9 @@ namespace VOERealTimeOutpost
                     return "Scouts nearby ruins for valuable loot.\n" +
                            "Output scales with pawn count.\n" +
                            "Produces random goods worth 750–2000 silver per cycle.";
-                case SubColonyMode.Farming:
-                    return "Grows and harvests rice.\n" +
-                           "Output scales with cumulative Plants skill.\n" +
-                           "Defaults to rice; more crops coming later.";
+                case SubColonyMode.FoodProcessingPlant:
+                    return "Produces packaged survival meals.\n" +
+                           "Output scales with cumulative plants and cooking skill..\n";
                 default:
                     return "Unknown production mode.";
             }
