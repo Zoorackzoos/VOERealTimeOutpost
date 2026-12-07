@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef ParentName="OutpostBase">
+    <defName>Outpost_SubColony</defName>
+    <label>sub-colony</label>
+    <description>A self-sufficient sub-colony that operates in real time, continuing to work even when the game is paused or closed. Can be switched between different production modes at the cost of one real-time hour of downtime.</description>
+    <expandingIconTexture>WorldObjects/OutpostSubColony</expandingIconTexture>
+    <worldObjectClass>VOERealTimeOutpost.Outpost_SubColony</worldObjectClass>
+    <modExtensions>
+      <li Class="Outposts.OutpostExtension">
+        <!-- Production is handled by real-time logic, not game ticks -->
+        <TicksPerProduction>-1</TicksPerProduction>
+        <MinPawns>1</MinPawns>
+        <ProvidedFood>Pemmican</ProvidedFood>
+      </li>
+    </modExtensions>
+  </WorldObjectDef>
+</Defs>

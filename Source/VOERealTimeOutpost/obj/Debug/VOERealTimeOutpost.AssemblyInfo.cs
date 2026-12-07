@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VOERealTimeOutpost")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+77740275ea9c15cbc89e2204587a51868dcdcea5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8dd105b374a68f02d7da43984e2b6f4d601243fa")]
 [assembly: System.Reflection.AssemblyProductAttribute("VOERealTimeOutpost")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VOERealTimeOutpost")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

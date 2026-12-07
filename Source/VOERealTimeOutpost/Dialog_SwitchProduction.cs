@@ -119,43 +119,23 @@ namespace VOERealTimeOutpost
     /// Texture cache for mode icons. Add entries here as modes are added.
     /// For the outpost switching menu mind you. not the world map itself
     /// </summary>
+    [StaticConstructorOnStartup]
     public static class SubColonyTextures
     {
-        /*
-         * i thought about refactoring this function to only be the lookup of .Get
-         * but turns out the reason it's strucutred like this is because with pocket if statemnts
-         * multiple .Get calls don't have to be called. becuase the 2 variables below are persistant
-         * that's why Claude said it "caches them"
-         */
-        private static Texture2D _scavengingIcon;
-        private static Texture2D _farmingIcon;
-        private static Texture2D _mineIcon;
-        private static Texture2D _townIcon;
+        private static readonly Texture2D ScavengingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostScavenging", false);
+        private static readonly Texture2D FoodIcon       = ContentFinder<Texture2D>.Get("WorldObjects/OutpostFarming", false);
+        private static readonly Texture2D MineIcon       = ContentFinder<Texture2D>.Get("WorldObjects/OutpostMining", false);
+        private static readonly Texture2D TownIcon       = ContentFinder<Texture2D>.Get("WorldObjects/OutpostTown", false);
 
         public static Texture2D GetModeIcon(SubColonyMode mode)
         {
             switch (mode)
             {
-                case SubColonyMode.Scavenging:
-                    if (_scavengingIcon == null)
-                        _scavengingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostScavenging", false);
-                    return _scavengingIcon;
-                case SubColonyMode.FoodProcessingPlant:
-                    if (_farmingIcon == null)
-                        // in our mod we have the enum SubColonyMode.FoodProcessingPlant
-                        // it uses the farming icon though.
-                        _farmingIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostFarming", false);
-                    return _farmingIcon;
-                case SubColonyMode.Mine:
-                    if (_mineIcon == null)
-                        _mineIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostMining", false);
-                    return _mineIcon;
-                case SubColonyMode.Town:
-                    if (_townIcon == null)
-                        _townIcon = ContentFinder<Texture2D>.Get("WorldObjects/OutpostTown", false);
-                    return _townIcon;
-                default:
-                    return null;
+                case SubColonyMode.Scavenging:          return ScavengingIcon;
+                case SubColonyMode.FoodProcessingPlant: return FoodIcon;   // uses the farming icon
+                case SubColonyMode.Mine:                return MineIcon;
+                case SubColonyMode.Town:                return TownIcon;
+                default:                                return null;
             }
         }
     }

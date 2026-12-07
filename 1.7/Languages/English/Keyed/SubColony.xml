@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <SubColony.Commands.Switch.Label>Switch Production</SubColony.Commands.Switch.Label>
+  <SubColony.Commands.Switch.Desc>Switch what this sub-colony produces. Takes 1 real-time hour of downtime.</SubColony.Commands.Switch.Desc>
+  <SubColony.Switching>Switching to {0}: {1} remaining (real time)</SubColony.Switching>
+  <SubColony.NextProduction>Next production in {0} (real time)</SubColony.NextProduction>
+  <SubColony.Mode.Current>(current)</SubColony.Mode.Current>
+</LanguageData>

@@ -8,3 +8,13 @@ C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\VOERealTimeOutpos
 C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\VOERealTimeOutpost\VOERealTimeOutpost\1.6\Assemblies\VOERealTimeOutpost.pdb
 C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.dll
 C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.pdb
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\1.7\Assemblies\VOERealTimeOutpost.dll
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\1.7\Assemblies\VOERealTimeOutpost.pdb
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.AssemblyInfo.cs
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.sourcelink.json
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.dll
+C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\obj\Debug\VOERealTimeOutpost.pdb

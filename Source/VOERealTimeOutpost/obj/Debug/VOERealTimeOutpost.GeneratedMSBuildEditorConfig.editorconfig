@@ -1,6 +1,6 @@
 is_global = true
 build_property.RootNamespace = VOERealTimeOutpost
-build_property.ProjectDir = C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\
+build_property.ProjectDir = C:\Users\User\Desktop\2 code_stuff\0 personal\C#_code\rimworld\mods\created_by_me\VOERealTimeOutpost\VOERealTimeOutpost\Source\VOERealTimeOutpost\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.CsWinRTUseWindowsUIXamlProjections = false

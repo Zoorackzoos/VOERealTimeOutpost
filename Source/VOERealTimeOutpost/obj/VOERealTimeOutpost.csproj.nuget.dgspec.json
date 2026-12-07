@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {}
+    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\mods\\created_by_me\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {}
   },
   "projects": {
-    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {
+    "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\mods\\created_by_me\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\mods\\created_by_me\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
         "projectName": "VOERealTimeOutpost",
-        "projectPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
+        "projectPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\mods\\created_by_me\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\VOERealTimeOutpost.csproj",
         "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\obj\\",
+        "outputPath": "C:\\Users\\User\\Desktop\\2 code_stuff\\0 personal\\C#_code\\rimworld\\mods\\created_by_me\\VOERealTimeOutpost\\VOERealTimeOutpost\\Source\\VOERealTimeOutpost\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\User\\AppData\\Roaming\\NuGet\\NuGet.Config"
